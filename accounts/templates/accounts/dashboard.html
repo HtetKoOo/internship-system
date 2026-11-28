@@ -1,0 +1,48 @@
+{% extends 'accounts/base.html' %} {% block title %}Dashboard | Internship
+System{% endblock %} {% block content %}
+
+<div class="card">
+  <h1>Dashboard</h1>
+
+  <p>Welcome, {{ user.username }}!</p>
+
+  <hr />
+
+  <h2>Account Information</h2>
+
+  <p><strong>Username:</strong> {{ user.username }}</p>
+
+  <p><strong>Email:</strong> {{ user.email }}</p>
+
+  <p>
+    <strong>Student ID:</strong>
+    {{ user.student_id|default:"Not assigned" }}
+  </p>
+
+  <p>
+    <strong>Faculty:</strong>
+    {{ user.faculty|default:"Not assigned" }}
+  </p>
+
+  <hr />
+
+  <h2>Navigation</h2>
+
+  <p>
+    <a href="{% url 'lecturer_dashboard' %}"> Lecturer Dashboard </a>
+  </p>
+
+  {% if user.is_staff %}
+  <p>
+    <a href="{% url 'admin:index' %}"> Admin Panel </a>
+  </p>
+  {% endif %}
+
+  <form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="logout">Logout</button>
+  </form>
+</div>
+
+{% endblock %}

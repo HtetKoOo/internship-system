@@ -1,0 +1,26 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Login | Internship System{% endblock %}
+
+{% block content %}
+
+<div class="card login-card">
+
+    <h1>Welcome Back</h1>
+    <p>Sign in to your internship account.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="full-width">
+            Login
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
