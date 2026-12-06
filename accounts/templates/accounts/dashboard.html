@@ -1,48 +1,37 @@
-{% extends 'accounts/base.html' %} {% block title %}Dashboard | Internship
-System{% endblock %} {% block content %}
-
+{% extends 'accounts/base.html' %}
+{% block title %}{{ role }} Dashboard | Internship System{% endblock %}
+{% block content %}
 <div class="card">
-  <h1>Dashboard</h1>
+  <h1>{{ role }} Dashboard</h1>
+  <p>Welcome, {{ user.get_full_name|default:user.username }}.</p>
 
-  <p>Welcome, {{ user.username }}!</p>
+  {% if role == 'Student' %}
+    <p><a href="{% url 'internship_request_create' %}">Submit an internship request</a></p>
+    <h2>My Requests</h2>
+    {% if internship_requests %}<table><thead><tr><th>Company</th><th>Position</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>
+      {% for item in internship_requests %}<tr><td>{{ item.company_name }}</td><td>{{ item.position }}</td><td>{{ item.get_status_display }}</td><td>{{ item.created_at|date:'M j, Y' }}</td><td>{{ item.review_note|default:'—' }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p>You have not submitted any internship requests yet.</p>{% endif %}
 
-  <hr />
+  {% elif role == 'Lecturer' %}
+    <h2>Review Queue</h2>
+    {% if internship_requests %}<table><thead><tr><th>Student</th><th>Company / position</th><th>Description</th><th>Status / decision</th></tr></thead><tbody>
+      {% for item in internship_requests %}<tr><td>{{ item.student.username }}<br>{{ item.student.student_id|default:'No student ID' }}</td><td>{{ item.company_name }}<br>{{ item.position }}</td><td>{{ item.description|linebreaksbr }}</td><td>{{ item.get_status_display }}{% if item.status == 'pending' %}<form method="post" action="{% url 'review_internship_request' item.pk %}">{% csrf_token %}<textarea name="review_note" rows="2" placeholder="Optional note"></textarea><button name="decision" value="approved">Approve</button> <button class="logout" name="decision" value="rejected">Reject</button></form>{% elif item.review_note %}<br>{{ item.review_note }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p>There are no internship requests yet.</p>{% endif %}
+    <p><a href="{% url 'lecturer_dashboard' %}">Open full review queue</a></p>
 
-  <h2>Account Information</h2>
-
-  <p><strong>Username:</strong> {{ user.username }}</p>
-
-  <p><strong>Email:</strong> {{ user.email }}</p>
-
-  <p>
-    <strong>Student ID:</strong>
-    {{ user.student_id|default:"Not assigned" }}
-  </p>
-
-  <p>
-    <strong>Faculty:</strong>
-    {{ user.faculty|default:"Not assigned" }}
-  </p>
-
-  <hr />
-
-  <h2>Navigation</h2>
-
-  <p>
-    <a href="{% url 'lecturer_dashboard' %}"> Lecturer Dashboard </a>
-  </p>
-
-  {% if user.is_staff %}
-  <p>
-    <a href="{% url 'admin:index' %}"> Admin Panel </a>
-  </p>
+  {% else %}
+    <h2>User Controls</h2>
+    <p>Assign a system role to each user.</p>
+    <table><thead><tr><th>User</th><th>Email</th><th>Current role</th><th>Change role</th></tr></thead><tbody>
+      {% for account in users %}<tr><td>{{ account.username }}{% if account.is_superuser %} (superuser){% endif %}</td><td>{{ account.email|default:'—' }}</td><td>{% for group in account.groups.all %}{% if group.name == 'Student' or group.name == 'Lecturer' or group.name == 'Admin' %}{{ group.name }}{% endif %}{% empty %}{% if account.is_superuser or account.is_staff %}Admin{% else %}Unassigned{% endif %}{% endfor %}</td><td><form method="post" action="{% url 'assign_user_role' account.pk %}">{% csrf_token %}<select name="role"><option>Student</option><option>Lecturer</option><option>Admin</option></select><button type="submit">Assign</button></form></td></tr>{% endfor %}
+    </tbody></table>
+    {% if user.is_staff %}<p><a href="{% url 'admin:index' %}">Open Django admin</a></p>{% endif %}
+    <h2>All Internship Requests</h2>
+    {% if internship_requests %}<table><thead><tr><th>Student</th><th>Company / position</th><th>Status</th><th>Reviewer / decision</th></tr></thead><tbody>
+      {% for item in internship_requests %}<tr><td>{{ item.student.username }}</td><td>{{ item.company_name }}<br>{{ item.position }}</td><td>{{ item.get_status_display }}</td><td>{{ item.reviewer|default:'—' }}{% if item.status == 'pending' %}<form method="post" action="{% url 'review_internship_request' item.pk %}">{% csrf_token %}<textarea name="review_note" rows="2" placeholder="Optional note"></textarea><button name="decision" value="approved">Approve</button> <button class="logout" name="decision" value="rejected">Reject</button></form>{% elif item.review_note %}<br>{{ item.review_note }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p>No internship requests yet.</p>{% endif %}
   {% endif %}
 
-  <form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-
-    <button type="submit" class="logout">Logout</button>
-  </form>
+  <form method="POST" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="logout">Logout</button></form>
 </div>
-
 {% endblock %}

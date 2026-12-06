@@ -1,0 +1,7 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Student Registration | Internship System{% endblock %}
+{% block content %}
+<div class="card login-card"><h1>Student registration</h1><p>Create an account to submit internship requests.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="full-width" type="submit">Register</button></form>
+<p>Already registered? <a href="{% url 'login' %}">Sign in</a></p></div>
+{% endblock %}

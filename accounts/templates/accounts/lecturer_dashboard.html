@@ -12,13 +12,17 @@
 
     <hr>
 
-    <h2>Review Queue</h2>
-
-    <p>Review and evaluate student internship requests.</p>
-
-    <div class="message success">
-        You have permission to access this page.
-    </div>
+    <h2>Internship requests</h2>
+    {% if requests %}
+    <table><thead><tr><th>Student</th><th>Internship</th><th>Description</th><th>Status / decision</th></tr></thead><tbody>
+    {% for item in requests %}<tr>
+      <td>{{ item.student.get_full_name|default:item.student.username }}<br>{{ item.student.student_id|default:'No student ID' }}</td>
+      <td>{{ item.company_name }}<br>{{ item.position }}</td><td>{{ item.description|linebreaksbr }}</td>
+      <td>{{ item.get_status_display }}{% if item.status == 'pending' %}
+        <form method="post" action="{% url 'review_internship_request' item.pk %}">{% csrf_token %}<textarea name="review_note" rows="2" placeholder="Optional note"></textarea><button name="decision" value="approved">Approve</button> <button class="logout" name="decision" value="rejected">Reject</button></form>
+      {% elif item.review_note %}<br>{{ item.review_note }}{% endif %}</td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<p>There are no internship requests yet.</p>{% endif %}
 
     <a href="{% url 'dashboard' %}">
         Back to Dashboard

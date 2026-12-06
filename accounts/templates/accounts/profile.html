@@ -1,0 +1,4 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Profile | Internship System{% endblock %}
+{% block content %}<div class="card"><h1>My Profile</h1><p>Username: <strong>{{ user.username }}</strong></p><p>Role: {% for group in user.groups.all %}{{ group.name }}{% empty %}{% if user.is_superuser %}Admin{% else %}Student{% endif %}{% endfor %}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save profile</button></form></div>{% endblock %}
