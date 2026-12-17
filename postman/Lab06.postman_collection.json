@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "DTI412 Lab 06 - Internship API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST create request",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"Example Tech\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-01-11\",\n  \"end_date\": \"2027-04-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET all requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GET request 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/1/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. PUT update request 1",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/1/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"Example Tech Co., Ltd.\",\n  \"position\": \"API Developer Intern\",\n  \"start_date\": \"2027-01-11\",\n  \"end_date\": \"2027-04-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. GET filter by status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/?status=PENDING"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. POST invalid dates",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"Example Tech\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-01-11\",\n  \"end_date\": \"2027-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. DELETE request 1",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/internships/1/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

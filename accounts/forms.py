@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import CustomUser, InternshipRequest
+from internships.models import InternshipRequest
+
+from .models import CustomUser
 
 
 class StudentRegistrationForm(UserCreationForm):
@@ -19,5 +21,9 @@ class ProfileForm(forms.ModelForm):
 class InternshipRequestForm(forms.ModelForm):
     class Meta:
         model = InternshipRequest
-        fields = ('company_name', 'position', 'description')
-        widgets = {'description': forms.Textarea(attrs={'rows': 4})}
+        fields = ('company_name', 'position', 'start_date', 'end_date', 'description')
+        widgets = {
+            'start_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'end_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'description': forms.Textarea(attrs={'rows': 4}),
+        }
