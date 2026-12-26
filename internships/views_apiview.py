@@ -17,7 +17,7 @@ class InternshipRequestListAPIView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        serializer = InternshipRequestSerializer(data=request.data)
+        serializer = InternshipRequestSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             serializer.save(student=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)

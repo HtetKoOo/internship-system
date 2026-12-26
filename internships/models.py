@@ -33,6 +33,11 @@ class InternshipRequest(models.Model):
     def __str__(self):
         return f'{self.company_name} - {self.student.username}'
 
+    @property
+    def student_detail(self):
+        # None when the student has not created a profile yet.
+        return getattr(self.student, 'student_profile', None)
+
     def clean(self):
         # Used by the HTML form and the admin; the API checks this in its serializer.
         if self.start_date and self.end_date and self.start_date >= self.end_date:
