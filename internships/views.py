@@ -1,10 +1,13 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
+from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
-from .access import is_reviewer, visible_profiles, visible_requests
+from .access import all_requests, visible_profiles
 from .models import InternshipRequest, StudentProfile
+from .permissions import IsReviewer, IsStudentOrReadOnly
 from .serializers import InternshipRequestSerializer, StudentProfileSerializer
 
 
@@ -21,22 +24,19 @@ class StudentProfileViewSet(viewsets.ModelViewSet):
 
 
 class InternshipRequestViewSet(viewsets.ModelViewSet):
+    queryset = all_requests()
     serializer_class = InternshipRequestSerializer
-
-    def get_queryset(self):
-        queryset = visible_requests(self.request.user)
-        # Lab 06: /api/v1/requests/?status=APPROVED
-        status_param = self.request.query_params.get('status')
-        if status_param:
-            queryset = queryset.filter(status=status_param.upper())
-        return queryset
+    # Challenge C: students change only their own requests, everyone else reads.
+    permission_classes = [IsStudentOrReadOnly]
+    # Challenge B: ?status=APPROVED and ?search=TechCorp
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['company_name']
 
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
 
     def _review(self, request, new_status):
-        if not is_reviewer(request.user):
-            raise PermissionDenied('Only lecturers and admins can review requests.')
         item = self.get_object()
         if item.status != InternshipRequest.Status.PENDING:
             raise ValidationError({'detail': 'This request has already been reviewed.'})
@@ -48,10 +48,10 @@ class InternshipRequestViewSet(viewsets.ModelViewSet):
             'data': self.get_serializer(item).data,
         }, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['post'], url_path='approve')
+    @action(detail=True, methods=['post'], url_path='approve', permission_classes=[IsReviewer])
     def approve_request(self, request, pk=None):
         return self._review(request, InternshipRequest.Status.APPROVED)
 
-    @action(detail=True, methods=['post'], url_path='reject')
+    @action(detail=True, methods=['post'], url_path='reject', permission_classes=[IsReviewer])
     def reject_request(self, request, pk=None):
         return self._review(request, InternshipRequest.Status.REJECTED)

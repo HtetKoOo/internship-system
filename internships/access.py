@@ -5,11 +5,15 @@ def is_reviewer(user):
     return user.is_staff or user.groups.filter(name__in=('Lecturer', 'Admin')).exists()
 
 
+def all_requests():
+    return (InternshipRequest.objects
+            .select_related('student__student_profile__user')
+            .prefetch_related('student__groups'))
+
+
 def visible_requests(user):
     """Lab 05 role rules: reviewers see every request, students only their own."""
-    requests = (InternshipRequest.objects
-                .select_related('student__student_profile__user')
-                .prefetch_related('student__groups'))
+    requests = all_requests()
     return requests if is_reviewer(user) else requests.filter(student=user)
 
 

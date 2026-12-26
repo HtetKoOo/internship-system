@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "DTI412 Lab 07 - Advanced Challenges",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{student_username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{student_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "student_username",
+      "value": "student1"
+    },
+    {
+      "key": "student_password",
+      "value": ""
+    },
+    {
+      "key": "admin_username",
+      "value": "admin1"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "A1. POST request with nested profile",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechCorp\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-01-11\",\n  \"end_date\": \"2027-04-30\",\n  \"student_detail\": {\n    \"student_id\": \"12345678\",\n    \"gpa\": \"3.75\",\n    \"major\": \"Computer Science\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('request_id', pm.response.json().id);",
+              "pm.test('Profile GPA is updated', () => pm.expect(pm.response.json().student_detail.gpa).to.eql('3.75'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A2. PATCH nested profile",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/{{request_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_detail\": {\n    \"gpa\": \"3.90\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Profile GPA is updated', () => pm.expect(pm.response.json().student_detail.gpa).to.eql('3.90'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B1. GET filter by status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/?status=APPROVED"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Only approved requests', () => pm.response.json().forEach(r => pm.expect(r.status).to.eql('APPROVED')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B2. GET search by company",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/?search=TechCorp"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Only TechCorp requests', () => pm.response.json().forEach(r => pm.expect(r.company_name).to.include('TechCorp')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C1. PATCH own request as student",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/{{request_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": \"API Intern\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C2. GET request as admin (read allowed)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C3. PATCH request as admin (blocked)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "http://127.0.0.1:8000/api/v1/requests/{{request_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": \"Changed by admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -74,8 +74,9 @@ class InternshipAPITests(APITestCase):
 
     def test_role_visibility(self):
         item = self.create(student=self.other)
-        self.assertEqual(self.client.get(LIST_URL).json(), [])
-        self.assertEqual(self.client.delete(f'{LIST_URL}{item.pk}/').status_code, 404)
+        # Lab 07 Challenge C: other students can read a request but not change it.
+        self.assertEqual(len(self.client.get(LIST_URL).data), 1)
+        self.assertEqual(self.client.delete(f'{LIST_URL}{item.pk}/').status_code, 403)
         self.client.force_authenticate(self.lecturer)
         self.assertEqual(len(self.client.get(LIST_URL).data), 1)
 
