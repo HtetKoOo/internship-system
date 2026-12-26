@@ -12,7 +12,7 @@ PAYLOAD = {
     'start_date': '2027-01-11',
     'end_date': '2027-04-30',
 }
-LIST_URL = '/api/v1/internships/'
+LIST_URL = '/api/v1/requests/'
 
 
 class InternshipAPITests(APITestCase):
