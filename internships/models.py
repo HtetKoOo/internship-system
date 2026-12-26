@@ -37,3 +37,15 @@ class InternshipRequest(models.Model):
         # Used by the HTML form and the admin; the API checks this in its serializer.
         if self.start_date and self.end_date and self.start_date >= self.end_date:
             raise ValidationError({'end_date': 'End date must be after the start date.'})
+
+class StudentProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='student_profile'
+    )
+    student_id = models.CharField(max_length=20, unique=True)
+    gpa = models.DecimalField(max_digits=3, decimal_places=2)
+    major = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f'{self.student_id} - {self.user.get_full_name()}'
